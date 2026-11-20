@@ -37,18 +37,45 @@ ggplot(my_data, aes(x = Subject, fill = Grade)) +
   scale_y_continuous(breaks = scales::breaks_width(1))
 ```
 ```{r}
-ggplot(my_data, aes(x = Grade, fill = factor(Level))) +
+
+# Make Grade a factor with all possible grade categories
+my_data$Grade <- factor(
+  my_data$Grade,
+  levels = c("A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-", "F")
+)
+
+# Make Course Level a factor
+my_data$Level <- factor(
+  my_data$Level,
+  levels = c(100, 200, 300)
+)
+
+ggplot(my_data, aes(x = Grade, fill = Level)) +
   geom_bar(position = "dodge") +
   facet_wrap(~ Subject, ncol = 2) +
   labs(
     title = "Grade Distribution by Subject and Course Level",
-    x = "Grade",
+    subtitle = "100- and 200-level courses account for most of the courses shown.",
+    x = NULL,
     y = "Number of Courses",
-    fill = "Course Level"
+    fill = "Course Level",
+    caption = "Created by Jack Freimann | November 18, 2026 | Data source: Degree Works"
+  ) +
+  scale_fill_brewer(
+    palette = "Blues",
+    drop = FALSE
+  ) +
+  scale_x_discrete(
+    drop = FALSE
   ) +
   theme_minimal() +
-  scale_y_continuous(breaks = scales::breaks_width(1)) +
+  scale_y_continuous(
+    breaks = scales::breaks_width(1)
+  ) +
   theme(
-    strip.text = element_text(size = 9)
+    strip.text = element_text(size = 10),
+    plot.caption = element_text(size = 8, hjust = 0),
+    plot.subtitle = element_text(size = 10)
   )
+
 ```
