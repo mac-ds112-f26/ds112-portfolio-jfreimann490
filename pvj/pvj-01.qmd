@@ -37,11 +37,10 @@ ggplot(my_data, aes(x = Subject, fill = Grade)) +
   scale_y_continuous(breaks = scales::breaks_width(1))
 ```
 ```{r}
-
-# Make Grade a factor with all possible grade categories
+# # Make Grade a factor with only grades that have values
 my_data$Grade <- factor(
   my_data$Grade,
-  levels = c("A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-", "F")
+  levels = c("A", "A-")
 )
 
 # Make Course Level a factor
@@ -50,8 +49,22 @@ my_data$Level <- factor(
   levels = c(100, 200, 300)
 )
 
-ggplot(my_data, aes(x = Grade, fill = Level)) +
-  geom_bar(position = "dodge") +
+# Count courses for each Subject, Grade, and Level
+grade_counts <- my_data |>
+  count(Subject, Grade, Level, name = "n") |>
+  tidyr::complete(
+    Subject,
+    Grade,
+    Level,
+    fill = list(n = 0)
+  )
+
+# Create the plot
+ggplot(grade_counts, aes(x = Grade, y = n, fill = Level)) +
+  geom_col(
+    position = position_dodge(preserve = "single"),
+    width = 0.8
+  ) +
   facet_wrap(~ Subject, ncol = 2) +
   labs(
     title = "Grade Distribution by Subject and Course Level",
@@ -68,14 +81,13 @@ ggplot(my_data, aes(x = Grade, fill = Level)) +
   scale_x_discrete(
     drop = FALSE
   ) +
-  theme_minimal() +
   scale_y_continuous(
     breaks = scales::breaks_width(1)
   ) +
+  theme_minimal() +
   theme(
     strip.text = element_text(size = 10),
     plot.caption = element_text(size = 8, hjust = 0),
     plot.subtitle = element_text(size = 10)
   )
-
 ```
